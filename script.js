@@ -103,6 +103,7 @@ for (var i = 1; i <= 5; i++) {
   })(i);
 }
 $("send").onclick = function () {
+  var btn = $("send");
   var emp = $("emp").value.trim(), notes = $("notes").value.trim();
   if (!emp) { $("err").textContent = "اكتب اسم الموظف"; return; }
   if (!rating) { $("err").textContent = "اختر عدد النجوم"; return; }
@@ -111,9 +112,46 @@ $("send").onclick = function () {
   var bn = BRANCHES[branch] || "غير محدد";
   var dn = DEPTS[dept].n;
   var subject = "البيك موبايل - تقييم جديد - " + bn + " - قسم " + dn + " - " + emp + " (" + rating + "/5)";
-  var body = "الفرع: " + bn + "\nالقسم: " + dn + "\nالموظف: " + emp + "\nالتقييم: " + rating + " / 5 (" + labels[rating] + ")\n\nالملاحظات:\n" + (notes || "لا يوجد") + "\n\nاسم الزبون: " + cn + "\nالهاتف: " + cp;
-  show("done");
-  window.location.href = "mailto:" + SHOP_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+
+  btn.disabled = true;
+  btn.textContent = "جاري الإرسال...";
+
+  fetch("https://formsubmit.co/ajax/" + encodeURIComponent(SHOP_EMAIL), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify({
+      _subject: subject,
+      _template: "table",
+      _captcha: "false",
+      "الفرع": bn,
+      "القسم": dn,
+      "الموظف": emp,
+      "التقييم": rating + " / 5 (" + labels[rating] + ")",
+      "الملاحظات": notes || "لا يوجد",
+      "اسم الزبون": cn,
+      "رقم الهاتف": cp
+    })
+  })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      if (data.success === "false" || data.success === false) {
+        throw new Error(data.message || "Send failed");
+      }
+      show("done");
+    })
+    .catch(function () {
+      $("err").textContent = "تعذر الإرسال حالياً، تأكد من الاتصال وحاول مرة أخرى.";
+    })
+    .finally(function () {
+      btn.disabled = false;
+      btn.textContent = "إرسال";
+    });
 };
 var parts = location.hash.replace("#", "").split("/");
 if (BRANCHES[parts[0]]) {

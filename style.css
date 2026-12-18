@@ -60,3 +60,70 @@ body.has-bar{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 .app-bar a{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--navy);font-size:.76rem;font-weight:700;padding:4px 6px;border-radius:12px;transition:.16s}
 .app-bar a svg{width:22px;height:22px}
 .app-bar a:hover,.app-bar a:active{color:var(--red);background:var(--soft)}
+
+/* الوضع الليلي (حسب إعدادات الجهاز) */
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121a30;
+    --surface:#1b2542;
+    --surface-2:#232f52;
+    --text:#f4f6fc;
+    --muted:#b4bfd9;
+    --red-soft:rgba(217,30,37,.38);
+    --red-glow:rgba(239,68,68,.85);
+    --red-text:#ff5a60;
+    --line:rgba(217,30,37,.32);
+    --soft:#232f52;
+    --navy:#f4f6fc;
+  }
+  body{background:var(--bg);color:var(--text)}
+  .logo{
+    mix-blend-mode:normal;
+    background:#fff;
+    padding:8px 12px;
+    border-radius:22px;
+    border:1.5px solid rgba(217,30,37,.45);
+    box-shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  .name{color:#fff}
+  .name span,.en,.arrow,.err,.done .ok{color:var(--red-text)}
+  .lead,.choice small,.hint,.done p,footer{color:var(--muted)}
+  .choice,.card{
+    background:var(--surface);
+    color:#fff;
+    border:1.5px solid var(--red-soft);
+    box-shadow:0 8px 24px rgba(0,0,0,.28);
+  }
+  .choice:hover,.choice:focus-visible{
+    border-color:var(--red-glow);
+    box-shadow:0 12px 28px rgba(217,30,37,.22);
+  }
+  .ico.m{background:#293968;border:1px solid rgba(255,255,255,.12);color:#fff}
+  .ico.s{background:#c8232a;color:#fff}
+  .back{background:var(--surface-2);color:#fff;border:1px solid rgba(217,30,37,.3)}
+  .back:hover{background:#2c3a64;border-color:var(--red-glow)}
+  .badge.m{background:#293968;border:1px solid rgba(255,255,255,.12);color:#fff}
+  .badge.s{background:#c8232a;color:#fff}
+  .badge.b{background:var(--surface-2);color:#fff;border:1px solid var(--red-soft)}
+  label.t{color:#fff}
+  input[type=text],input[type=tel],textarea{
+    background:#141d35;
+    color:#fff;
+    border:1.5px solid rgba(217,30,37,.32);
+  }
+  input::placeholder,textarea::placeholder{color:#7c88ab}
+  input:focus,textarea:focus{border-color:var(--red-glow)}
+  .stars button{color:#354166}
+  .stars button.on{color:var(--red-text)}
+  .send{background:#c8232a;color:#fff;box-shadow:0 8px 20px rgba(200,35,42,.35)}
+  .send:hover{background:#e02b33}
+  .ghost{background:var(--surface-2);color:#fff;border:1.5px solid var(--red-soft)}
+  .ghost:hover{border-color:var(--red-glow)}
+  .app-bar{
+    background:rgba(19,27,49,.96);
+    border-top:1.5px solid var(--red-soft);
+    box-shadow:0 -8px 24px rgba(0,0,0,.35);
+  }
+  .app-bar a{color:#fff}
+  .app-bar a:hover,.app-bar a:active{color:var(--red-text);background:var(--surface-2)}
+}

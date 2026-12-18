@@ -1,3 +1,7 @@
+// ===== رابط سيرفر الحماية (Cloudflare Worker) =====
+// عند وضع الرابط هنا، يتم فحص البوتات وحد الـ IP (3 محاولات/ساعة) على السيرفر
+// ويمكنك بعدها إفراغ WEB3FORMS_KEY في السطر التالي لإخفائه تماماً عن المتصفح
+var WORKER_URL = "";
 // ===== مفتاح Web3Forms =====
 var WEB3FORMS_KEY = "29f4f652-59a8-4146-b366-bfe683c5e94a";
 // ===== روابط شريط التواصل (عدّل الأرقام والحسابات هون) =====
@@ -159,30 +163,48 @@ $("send").onclick = function () {
   btn.disabled = true;
   btn.textContent = "جاري الإرسال...";
 
-  fetch("https://api.web3forms.com/submit", {
+  var elapsedMs = formOpenedAt ? Date.now() - formOpenedAt : MIN_SUBMIT_MS;
+  var requestUrl = WORKER_URL || "https://api.web3forms.com/submit";
+  var requestBody = WORKER_URL
+    ? {
+        branch: branch,
+        dept: dept,
+        emp: emp,
+        rating: rating,
+        notes: notes,
+        cname: $("cname").value.trim(),
+        cphone: rawPhone,
+        botcheck: "",
+        elapsed_ms: elapsedMs
+      }
+    : {
+        access_key: WEB3FORMS_KEY,
+        botcheck: "",
+        subject: subject,
+        from_name: "البيك موبايل - صندوق الشكاوى",
+        "الفرع": bn,
+        "القسم": dn,
+        "الموظف": emp,
+        "التقييم": rating + " / 5 (" + labels[rating] + ")",
+        "الملاحظات": notes || "لا يوجد",
+        "اسم الزبون": cn,
+        "رقم الهاتف": cp
+      };
+
+  fetch(requestUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "Accept": "application/json"
     },
-    body: JSON.stringify({
-      access_key: WEB3FORMS_KEY,
-      botcheck: "",
-      subject: subject,
-      from_name: "البيك موبايل - صندوق الشكاوى",
-      "الفرع": bn,
-      "القسم": dn,
-      "الموظف": emp,
-      "التقييم": rating + " / 5 (" + labels[rating] + ")",
-      "الملاحظات": notes || "لا يوجد",
-      "اسم الزبون": cn,
-      "رقم الهاتف": cp
-    })
+    body: JSON.stringify(requestBody)
   })
     .then(function (res) {
       return res.json().then(function (data) {
         if (!res.ok || !data.success) {
-          throw new Error((data && data.message) || "HTTP " + res.status);
+          var err = new Error((data && data.message) || "HTTP " + res.status);
+          err.userMessage = (WORKER_URL && data && data.message) ? data.message : "";
+          throw err;
         }
         return data;
       });
@@ -191,8 +213,10 @@ $("send").onclick = function () {
       try { localStorage.setItem(LAST_SUBMIT_KEY, String(Date.now())); } catch (e) {}
       show("done");
     })
-    .catch(function () {
-      $("err").textContent = "تعذر الإرسال حالياً، تأكد من الاتصال وحاول مرة أخرى.";
+    .catch(function (err) {
+      $("err").textContent = (err && err.userMessage)
+        ? err.userMessage
+        : "تعذر الإرسال حالياً، تأكد من الاتصال وحاول مرة أخرى.";
     })
     .finally(function () {
       isSubmitting = false;

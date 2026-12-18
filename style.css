@@ -80,10 +80,10 @@ body.has-bar{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
   .logo{
     mix-blend-mode:normal;
     background:#fff;
-    padding:8px 12px;
-    border-radius:22px;
-    border:1.5px solid rgba(217,30,37,.45);
-    box-shadow:0 8px 24px rgba(0,0,0,.35);
+    padding:10px 12px;
+    border-radius:26px;
+    border:1.5px solid rgba(239,68,68,.52);
+    box-shadow:0 10px 28px rgba(0,0,0,.42),0 0 0 4px rgba(217,30,37,.10);
   }
   .name{color:#fff}
   .name span,.en,.arrow,.err,.done .ok{color:var(--red-text)}

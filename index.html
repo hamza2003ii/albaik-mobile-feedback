@@ -62,19 +62,20 @@
         <div class="top"><button class="back" id="back">› رجوع</button><div class="badges"><span class="badge b" id="form-branch-badge"></span><span class="badge" id="badge"></span></div></div>
 
         <label class="t" for="emp">اسم الموظف</label>
-        <input type="text" id="emp" placeholder="مثال: أحمد">
+        <input type="text" id="emp" placeholder="مثال: أحمد" maxlength="60">
 
         <label class="t">تقييمك للموظف</label>
         <div class="stars" id="stars"></div>
         <div class="hint" id="hint"></div>
 
         <label class="t" for="notes">ملاحظاتك أو شكواك</label>
-        <textarea id="notes" placeholder="اكتب هون أي ملاحظة أو شكوى..."></textarea>
+        <textarea id="notes" placeholder="اكتب هون أي ملاحظة أو شكوى..." maxlength="1000"></textarea>
 
         <div class="row">
-          <div><label class="t" for="cname">اسمك (اختياري)</label><input type="text" id="cname"></div>
-          <div><label class="t" for="cphone">رقم هاتفك (اختياري)</label><input type="tel" id="cphone" dir="ltr" style="text-align:right"></div>
+          <div><label class="t" for="cname">اسمك (اختياري)</label><input type="text" id="cname" maxlength="60"></div>
+          <div><label class="t" for="cphone">رقم هاتفك (اختياري)</label><input type="tel" id="cphone" dir="ltr" style="text-align:right" maxlength="20"></div>
         </div>
+        <input type="checkbox" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <div class="err" id="err"></div>
         <button class="send" id="send">إرسال</button>
       </div>
@@ -111,6 +112,6 @@
   </a>
 </nav>
 
-<script src="script.js?v=5"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>

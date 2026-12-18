@@ -25,7 +25,12 @@ var BRANCHES = {
   naasan: "فرع النعسان"
 };
 var DEPTS = {maintenance:{n:"الصيانة",i:SV + "<path d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/></svg>",c:"m"}, sales:{n:"المبيعات",i:SV + "<path d='M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'/><path d='M3 6h18'/><path d='M16 10a4 4 0 0 1-8 0'/></svg>",c:"s"}};
-var branch = null, dept = null, rating = 0;
+// ===== إعدادات الحماية من السبام =====
+var COOLDOWN_MS = 10 * 60 * 1000; // 10 دقائق بين كل تقييم وآخر من نفس الجهاز
+var MIN_SUBMIT_MS = 2000;         // أقل مدة طبيعية لتعبئة النموذج (ثانيتان)
+var LAST_SUBMIT_KEY = "albaik_last_submit";
+// =========================================================
+var branch = null, dept = null, rating = 0, formOpenedAt = 0, isSubmitting = false;
 var labels = ["", "سيئ جداً", "سيئ", "مقبول", "جيد", "ممتاز"];
 var $ = function (id) { return document.getElementById(id); };
 function setHash(h) { try { history.replaceState(null, "", "#" + h); } catch (e) {} }
@@ -69,6 +74,8 @@ function openBranch(b) {
 }
 function openDept(d) {
   dept = d;
+  formOpenedAt = Date.now();
+  $("err").textContent = "";
   $("badge").innerHTML = DEPTS[d].i + "<span>قسم " + DEPTS[d].n + "</span>";
   $("badge").className = "badge " + DEPTS[d].c;
   show("form");
@@ -87,6 +94,7 @@ $("back").onclick = home;
 $("again").onclick = function () {
   rating = 0; $("hint").textContent = "";
   ["emp", "notes", "cname", "cphone"].forEach(function (i) { $(i).value = ""; });
+  if ($("botcheck")) $("botcheck").checked = false;
   Array.prototype.forEach.call($("stars").children, function (c) { c.classList.remove("on"); });
   goBranches();
 };
@@ -102,17 +110,52 @@ for (var i = 1; i <= 5; i++) {
     $("stars").appendChild(b);
   })(i);
 }
+function getRemainingCooldown() {
+  try {
+    var last = parseInt(localStorage.getItem(LAST_SUBMIT_KEY), 10);
+    if (!last || isNaN(last)) return 0;
+    var diff = COOLDOWN_MS - (Date.now() - last);
+    return diff > 0 ? diff : 0;
+  } catch (e) {
+    return 0;
+  }
+}
 $("send").onclick = function () {
+  if (isSubmitting) return;
+  var botcheck = $("botcheck");
+  if (botcheck && botcheck.checked) {
+    show("done");
+    return;
+  }
+  var remaining = getRemainingCooldown();
+  if (remaining > 0) {
+    var mins = Math.ceil(remaining / 60000);
+    $("err").textContent = mins > 1
+      ? "تم إرسال تقييم مؤخراً. يرجى الانتظار " + mins + " دقائق قبل إرسال تقييم جديد."
+      : "تم إرسال تقييم مؤخراً. يرجى الانتظار دقيقة قبل إرسال تقييم جديد.";
+    return;
+  }
+  if (formOpenedAt && Date.now() - formOpenedAt < MIN_SUBMIT_MS) {
+    $("err").textContent = "يرجى التمهل قليلاً ثم المحاولة مرة أخرى.";
+    return;
+  }
   var btn = $("send");
   var emp = $("emp").value.trim(), notes = $("notes").value.trim();
   if (!emp) { $("err").textContent = "اكتب اسم الموظف"; return; }
+  if (emp.length < 2) { $("err").textContent = "اكتب اسم الموظف بشكل صحيح"; return; }
   if (!rating) { $("err").textContent = "اختر عدد النجوم"; return; }
+  var rawPhone = $("cphone").value.trim();
+  if (rawPhone && rawPhone.replace(/[^0-9]/g, "").length < 7) {
+    $("err").textContent = "تأكد من كتابة رقم الهاتف بشكل صحيح أو اتركه فارغاً";
+    return;
+  }
   $("err").textContent = "";
-  var cn = $("cname").value.trim() || "غير مذكور", cp = $("cphone").value.trim() || "غير مذكور";
+  var cn = $("cname").value.trim() || "غير مذكور", cp = rawPhone || "غير مذكور";
   var bn = BRANCHES[branch] || "غير محدد";
   var dn = DEPTS[dept].n;
   var subject = "البيك موبايل - تقييم جديد - " + bn + " - قسم " + dn + " - " + emp + " (" + rating + "/5)";
 
+  isSubmitting = true;
   btn.disabled = true;
   btn.textContent = "جاري الإرسال...";
 
@@ -124,6 +167,7 @@ $("send").onclick = function () {
     },
     body: JSON.stringify({
       access_key: WEB3FORMS_KEY,
+      botcheck: "",
       subject: subject,
       from_name: "البيك موبايل - صندوق الشكاوى",
       "الفرع": bn,
@@ -144,12 +188,14 @@ $("send").onclick = function () {
       });
     })
     .then(function () {
+      try { localStorage.setItem(LAST_SUBMIT_KEY, String(Date.now())); } catch (e) {}
       show("done");
     })
     .catch(function () {
       $("err").textContent = "تعذر الإرسال حالياً، تأكد من الاتصال وحاول مرة أخرى.";
     })
     .finally(function () {
+      isSubmitting = false;
       btn.disabled = false;
       btn.textContent = "إرسال";
     });

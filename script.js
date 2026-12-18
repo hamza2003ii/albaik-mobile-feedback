@@ -1,5 +1,5 @@
-// ===== غيّر الإيميل هون =====
-var SHOP_EMAIL = "hamza1alkateb@gmail.com";
+// ===== مفتاح Web3Forms =====
+var WEB3FORMS_KEY = "29f4f652-59a8-4146-b366-bfe683c5e94a";
 // ===== روابط شريط التواصل (عدّل الأرقام والحسابات هون) =====
 var DEFAULT_CONTACT = {
   phone: "",     // مثال: "0790000000"
@@ -116,16 +116,16 @@ $("send").onclick = function () {
   btn.disabled = true;
   btn.textContent = "جاري الإرسال...";
 
-  fetch("https://formsubmit.co/ajax/" + encodeURIComponent(SHOP_EMAIL), {
+  fetch("https://api.web3forms.com/submit", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "Accept": "application/json"
     },
     body: JSON.stringify({
-      _subject: subject,
-      _template: "table",
-      _captcha: "false",
+      access_key: WEB3FORMS_KEY,
+      subject: subject,
+      from_name: "البيك موبايل - صندوق الشكاوى",
       "الفرع": bn,
       "القسم": dn,
       "الموظف": emp,
@@ -136,13 +136,14 @@ $("send").onclick = function () {
     })
   })
     .then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
+      return res.json().then(function (data) {
+        if (!res.ok || !data.success) {
+          throw new Error((data && data.message) || "HTTP " + res.status);
+        }
+        return data;
+      });
     })
-    .then(function (data) {
-      if (data.success === "false" || data.success === false) {
-        throw new Error(data.message || "Send failed");
-      }
+    .then(function () {
       show("done");
     })
     .catch(function () {

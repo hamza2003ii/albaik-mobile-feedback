@@ -120,3 +120,34 @@ if (BRANCHES[parts[0]]) {
   openBranch(parts[0]);
   if (DEPTS[parts[1]]) openDept(parts[1]);
 }
+
+// ===== تبديل الوضع الليلي والنهاري =====
+var MOON_ICON = SV + "<path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'/></svg>";
+var SUN_ICON = SV + "<circle cx='12' cy='12' r='5'/><line x1='12' y1='1' x2='12' y2='3'/><line x1='12' y1='21' x2='12' y2='23'/><line x1='4.22' y1='4.22' x2='5.64' y2='5.64'/><line x1='18.36' y1='18.36' x2='19.78' y2='19.78'/><line x1='1' y1='12' x2='3' y2='12'/><line x1='21' y1='12' x2='23' y2='12'/><line x1='4.22' y1='19.78' x2='5.64' y2='18.36'/><line x1='18.36' y1='5.64' x2='19.78' y2='4.22'/></svg>";
+var themeBtn = $("theme-toggle");
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  if (themeBtn) {
+    themeBtn.innerHTML = t === "dark"
+      ? SUN_ICON + "<span>نهاري</span>"
+      : MOON_ICON + "<span>ليلي</span>";
+  }
+}
+var savedTheme = null;
+try { savedTheme = localStorage.getItem("albaik_theme"); } catch (e) {}
+var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+applyTheme(savedTheme || (mq && mq.matches ? "dark" : "light"));
+if (themeBtn) {
+  themeBtn.onclick = function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("albaik_theme", next); } catch (e) {}
+  };
+}
+if (mq && mq.addEventListener) {
+  mq.addEventListener("change", function (e) {
+    var stored = null;
+    try { stored = localStorage.getItem("albaik_theme"); } catch (err) {}
+    if (!stored) applyTheme(e.matches ? "dark" : "light");
+  });
+}

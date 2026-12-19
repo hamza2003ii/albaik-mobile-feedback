@@ -1,0 +1,25 @@
+# ==============================================================================
+# Aegis-6 Local Development Secrets (.dev.vars)
+# انسخ هذا الملف إلى worker/.dev.vars للاستخدام المحلي مع `wrangler dev` فقط.
+# تحذير: لا ترفع ملف .dev.vars إلى Git ولا تستخدم مفاتيح الاختبار في الإنتاج!
+# ==============================================================================
+
+# أسرار عشوائية طويلة للتطوير المحلي (في الإنتاج أنشئ قيماً قوية عبر wrangler secret put)
+FORM_HMAC_SECRET="dev-form-hmac-secret-change-me-in-production-32chars"
+HASH_SECRET="dev-hash-secret-change-me-in-production-32chars"
+SIMHASH_SALT="dev-simhash-salt-change-me-in-production"
+
+# مفتاح Web3Forms للتطوير المحلي (في الإنتاج: npx wrangler secret put WEB3FORMS_KEY)
+WEB3FORMS_KEY="00000000-0000-0000-0000-000000000000"
+
+# ==============================================================================
+# مفاتيح اختبار Cloudflare Turnstile الرسمية (للتطوير المحلي فقط!)
+# - Invisible Always Pass sitekey: 1x00000000000000000000BB
+# - Invisible Always Fail sitekey: 2x00000000000000000000BB
+# - Always Pass secret:             1x0000000000000000000000000000000AA
+# - Always Fail secret:             2x0000000000000000000000000000000AA
+# - Already Spent secret:           3x0000000000000000000000000000000AA
+# انتبه: مفاتيح الاختبار تعيد دائماً hostname = "example.com".
+# في الإنتاج: مفاتيح الإنتاج ترفض التوكنز التجريبية ومفاتيح الاختبار ترفض التوكنز الحقيقية.
+# ==============================================================================
+TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"

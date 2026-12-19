@@ -1,9 +1,7 @@
-// ===== رابط سيرفر الحماية (Cloudflare Worker) =====
-// عند وضع الرابط هنا، يتم فحص البوتات وحد الـ IP (3 محاولات/ساعة) على السيرفر
-// ويمكنك بعدها إفراغ WEB3FORMS_KEY في السطر التالي لإخفائه تماماً عن المتصفح
-var WORKER_URL = "";
-// ===== مفتاح Web3Forms =====
-var WEB3FORMS_KEY = "29f4f652-59a8-4146-b366-bfe683c5e94a";
+// ===== إعدادات الحماية Aegis-6 (Cloudflare Worker) =====
+// يتم ضبط رابط الـ Worker ومفتاح Turnstile العام داخل window.AEGIS_CONFIG في index.html
+// تم حذف WEB3FORMS_KEY نهائياً من الواجهة الأمامية ونقله إلى Worker Secrets.
+var WORKER_URL = (window.AEGIS_CONFIG && window.AEGIS_CONFIG.workerUrl) || "";
 // ===== روابط شريط التواصل (عدّل الأرقام والحسابات هون) =====
 var DEFAULT_CONTACT = {
   phone: "",     // مثال: "0790000000"
@@ -99,6 +97,10 @@ $("again").onclick = function () {
   rating = 0; $("hint").textContent = "";
   ["emp", "notes", "cname", "cphone"].forEach(function (i) { $(i).value = ""; });
   if ($("botcheck")) $("botcheck").checked = false;
+  var websiteEl = document.querySelector('input[name="website"]');
+  if (websiteEl) websiteEl.value = "";
+  if (window.AegisClient && window.AegisClient.resetTurnstile) window.AegisClient.resetTurnstile();
+  if (window.AegisClient && window.AegisClient.fetchChallenge) window.AegisClient.fetchChallenge(true);
   Array.prototype.forEach.call($("stars").children, function (c) { c.classList.remove("on"); });
   goBranches();
 };
@@ -126,6 +128,11 @@ function getRemainingCooldown() {
 }
 $("send").onclick = function () {
   if (isSubmitting) return;
+  var websiteTrap = document.querySelector('input[name="website"]');
+  if (websiteTrap && websiteTrap.value.trim()) {
+    show("done");
+    return;
+  }
   var botcheck = $("botcheck");
   if (botcheck && botcheck.checked) {
     show("done");
@@ -145,8 +152,7 @@ $("send").onclick = function () {
   }
   var btn = $("send");
   var emp = $("emp").value.trim(), notes = $("notes").value.trim();
-  if (!emp) { $("err").textContent = "اكتب اسم الموظف"; return; }
-  if (emp.length < 2) { $("err").textContent = "اكتب اسم الموظف بشكل صحيح"; return; }
+  if (emp && emp.length < 2) { $("err").textContent = "اكتب اسم الموظف بشكل صحيح"; return; }
   if (!rating) { $("err").textContent = "اختر عدد النجوم"; return; }
   var rawPhone = $("cphone").value.trim();
   if (rawPhone && rawPhone.replace(/[^0-9]/g, "").length < 7) {
@@ -154,60 +160,36 @@ $("send").onclick = function () {
     return;
   }
   $("err").textContent = "";
-  var cn = $("cname").value.trim() || "غير مذكور", cp = rawPhone || "غير مذكور";
-  var bn = BRANCHES[branch] || "غير محدد";
-  var dn = DEPTS[dept].n;
-  var subject = "البيك موبايل - تقييم جديد - " + bn + " - قسم " + dn + " - " + emp + " (" + rating + "/5)";
-
   isSubmitting = true;
   btn.disabled = true;
   btn.textContent = "جاري الإرسال...";
 
-  var elapsedMs = formOpenedAt ? Date.now() - formOpenedAt : MIN_SUBMIT_MS;
-  var requestUrl = WORKER_URL || "https://api.web3forms.com/submit";
-  var requestBody = WORKER_URL
-    ? {
-        branch: branch,
-        dept: dept,
-        emp: emp,
-        rating: rating,
-        notes: notes,
-        cname: $("cname").value.trim(),
-        cphone: rawPhone,
-        botcheck: "",
-        elapsed_ms: elapsedMs
-      }
-    : {
-        access_key: WEB3FORMS_KEY,
-        botcheck: "",
-        subject: subject,
-        from_name: "البيك موبايل - صندوق الشكاوى",
-        "الفرع": bn,
-        "القسم": dn,
-        "الموظف": emp,
-        "التقييم": rating + " / 5 (" + labels[rating] + ")",
-        "الملاحظات": notes || "لا يوجد",
-        "اسم الزبون": cn,
-        "رقم الهاتف": cp
-      };
+  if (!window.AegisClient || !WORKER_URL) {
+    $("err").textContent = "تعذر الإرسال حالياً، يرجى تفعيل رابط سيرفر الحماية.";
+    isSubmitting = false;
+    btn.disabled = false;
+    btn.textContent = "إرسال";
+    return;
+  }
 
-  fetch(requestUrl, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Accept": "application/json"
-    },
-    body: JSON.stringify(requestBody)
+  window.AegisClient.submitProtected({
+    branch: branch,
+    dept: dept,
+    emp: emp,
+    rating: rating,
+    notes: notes,
+    cname: $("cname").value.trim(),
+    cphone: rawPhone
   })
-    .then(function (res) {
-      return res.json().then(function (data) {
-        if (!res.ok || !data.success) {
-          var err = new Error((data && data.message) || "HTTP " + res.status);
-          err.userMessage = (WORKER_URL && data && data.message) ? data.message : "";
-          throw err;
-        }
-        return data;
-      });
+    .then(function (result) {
+      var res = result.res;
+      var data = result.data || {};
+      if (!res.ok || !data.success) {
+        var err = new Error(data.message || "HTTP " + res.status);
+        err.userMessage = data.message || "";
+        throw err;
+      }
+      return data;
     })
     .then(function () {
       try { localStorage.setItem(LAST_SUBMIT_KEY, String(Date.now())); } catch (e) {}
@@ -228,35 +210,4 @@ var parts = location.hash.replace("#", "").split("/");
 if (BRANCHES[parts[0]]) {
   openBranch(parts[0]);
   if (DEPTS[parts[1]]) openDept(parts[1]);
-}
-
-// ===== تبديل الوضع الليلي والنهاري =====
-var MOON_ICON = SV + "<path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'/></svg>";
-var SUN_ICON = SV + "<circle cx='12' cy='12' r='5'/><line x1='12' y1='1' x2='12' y2='3'/><line x1='12' y1='21' x2='12' y2='23'/><line x1='4.22' y1='4.22' x2='5.64' y2='5.64'/><line x1='18.36' y1='18.36' x2='19.78' y2='19.78'/><line x1='1' y1='12' x2='3' y2='12'/><line x1='21' y1='12' x2='23' y2='12'/><line x1='4.22' y1='19.78' x2='5.64' y2='18.36'/><line x1='18.36' y1='5.64' x2='19.78' y2='4.22'/></svg>";
-var themeBtn = $("theme-toggle");
-function applyTheme(t) {
-  document.documentElement.setAttribute("data-theme", t);
-  if (themeBtn) {
-    themeBtn.innerHTML = t === "dark"
-      ? SUN_ICON + "<span>نهاري</span>"
-      : MOON_ICON + "<span>ليلي</span>";
-  }
-}
-var savedTheme = null;
-try { savedTheme = localStorage.getItem("albaik_theme"); } catch (e) {}
-var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
-applyTheme(savedTheme || (mq && mq.matches ? "dark" : "light"));
-if (themeBtn) {
-  themeBtn.onclick = function () {
-    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    applyTheme(next);
-    try { localStorage.setItem("albaik_theme", next); } catch (e) {}
-  };
-}
-if (mq && mq.addEventListener) {
-  mq.addEventListener("change", function (e) {
-    var stored = null;
-    try { stored = localStorage.getItem("albaik_theme"); } catch (err) {}
-    if (!stored) applyTheme(e.matches ? "dark" : "light");
-  });
 }

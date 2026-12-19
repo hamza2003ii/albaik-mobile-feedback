@@ -1,0 +1,16 @@
+{
+  "name": "albaik-aegis6-client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild aegis-client.ts --bundle --format=iife --minify --target=es2020 --outfile=../aegis-bundle.js && esbuild pow-worker.ts --bundle --format=iife --minify --target=es2020 --outfile=../pow-worker.js"
+  },
+  "dependencies": {
+    "@thumbmarkjs/thumbmarkjs": "^1.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "albaik-feedback-aegis6",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "AEGIS_KV",
+      "id": "<REPLACE_WITH_KV_ID>"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "SUBMIT_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 6,
+        "period": 60
+      }
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://hamza2003ii.github.io",
+    "ALLOWED_HOSTNAMES": "hamza2003ii.github.io",
+    "TURNSTILE_ENABLED": "true",
+    "SHADOW_MODE": "true",
+    "POW_MIN_DIFFICULTY": "14",
+    "POW_MAX_DIFFICULTY": "22",
+    "STRICT_IP_BINDING": "false",
+    "ALLOW_EMPTY_NOTES": "true",
+    "ALLOW_LOCALHOST": "false"
+  },
+  "secrets": {
+    "required": [
+      "FORM_HMAC_SECRET",
+      "HASH_SECRET",
+      "SIMHASH_SALT",
+      "TURNSTILE_SECRET_KEY",
+      "WEB3FORMS_KEY"
+    ]
+  }
+}

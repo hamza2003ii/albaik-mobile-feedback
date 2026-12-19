@@ -5,7 +5,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--navy);font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;font-size:clamp(15px,1.6vw + 11px,18px);line-height:1.7;min-height:100vh}
 .wrap{width:100%;max-width:760px;margin:0 auto;padding:0 clamp(14px,4vw,28px)}
 header{position:relative;text-align:center;padding:calc(clamp(14px,3.5vw,28px) + env(safe-area-inset-top,0px)) 0 clamp(10px,2.5vw,16px)}
-.logo{width:clamp(58px,15vw,88px);height:auto;display:block;margin:0 auto;mix-blend-mode:multiply;filter:brightness(1.04) contrast(1.08);background:transparent}
+.logo{width:clamp(58px,15vw,88px);height:auto;display:block;margin:0 auto;mix-blend-mode:multiply}
 .name{margin:clamp(4px,1.2vw,8px) 0 0;font-weight:900;font-size:clamp(1.45rem,5.6vw,2.3rem);line-height:1.15;color:var(--navy);letter-spacing:-.4px}
 .name span{color:var(--red)}
 .en{margin:2px 0 0;font-weight:700;font-size:clamp(.68rem,2vw,.85rem);letter-spacing:.34em;color:var(--red);padding-inline-start:.34em}

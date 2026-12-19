@@ -5,7 +5,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--navy);font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;font-size:clamp(15px,1.6vw + 11px,18px);line-height:1.7;min-height:100vh}
 .wrap{width:100%;max-width:960px;margin:0 auto;padding:0 clamp(4px,1.5vw,16px)}
 header{position:relative;text-align:center;padding:calc(clamp(14px,3.5vw,28px) + env(safe-area-inset-top,0px)) 0 clamp(10px,2.5vw,16px)}
-.logo{width:clamp(58px,15vw,88px);height:auto;display:block;margin:0 auto}
+.logo{width:clamp(72px,18vw,108px);height:auto;display:block;margin:0 auto}
 .name{margin:clamp(4px,1.2vw,8px) 0 0;font-weight:900;font-size:clamp(1.45rem,5.6vw,2.3rem);line-height:1.15;color:var(--navy);letter-spacing:-.4px}
 .name span{color:var(--red)}
 .en{margin:2px 0 0;font-weight:700;font-size:clamp(.68rem,2vw,.85rem);letter-spacing:.34em;color:var(--red);padding-inline-start:.34em}
@@ -30,7 +30,7 @@ main{padding-bottom:48px}
 .choice.branch-item .b-info small{display:block;color:#fff;font-size:.82em;line-height:1.4;margin-top:2px}
 @media(max-width:480px){
   header{padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px}
-  .logo{width:50px}
+  .logo{width:66px}
   .name{font-size:1.3rem;margin-top:3px}
   .en{font-size:.6rem;letter-spacing:.28em;padding-inline-start:.28em;margin-top:1px}
   .bar{width:46px;height:4px;margin:7px auto 0}
